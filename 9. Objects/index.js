@@ -16,7 +16,7 @@ let student2 = {
     course: "B.Tech-CSE",
 }
 student2.age = 19
-student2.course = "Mtech at IIT Delhi"  
+student2.course = "MERN STACK"  
 console.log(student2);
 
 // Q3. Dynamic Property Access
@@ -75,29 +75,29 @@ console.log(user.address?.pincode);
 //  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Level 3 — Destructuring ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Q8. Object Destructuring
 let user2 = {
-    name: "Kartik",
+    name2: "Kartik",
     address: {
-        city: "Gurugram"
+        city2: "Gurugram"
     }
 };
-let {name, address} = user2
-console.log(name);
-console.log(address); //Output- { city: 'Gurugram' }
-let {address:{city}} = user2
-console.log(city);    //Output- Gurugram
+let {name2, address} = user2
+console.log(name2);
+console.log(address); //Output- { city2: 'Gurugram' }
+let {address:{city2}} = user2
+console.log(city2);    //Output- Gurugram
 
 // Q9. Nested Destructuring
 let user3 = {
-    name: "Kartik",
+    name3: "Kartik",
     address: {
-        city: "Gurugram",
-        state: "Haryana"
+        city3: "Gurugram",
+        state3: "Haryana"
     }
 };
-let {name,address:{city}, address:{state}} = user3
-console.log(name);    
-console.log(city);    
-console.log(state);    
+let {name3,address:{city3}, address:{state3}} = user3
+console.log(name3);    
+console.log(city3);    
+console.log(state3);    
 
 //  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Level 4 — Object Iteration ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Q10. `for...in`
@@ -131,7 +131,7 @@ for(let key of val ){
 }
  
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Practice ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// a. spread operator: ye copy bana kr deta hai kisi bhi array ki and koi bhi changes old array me nhi hote asd asd asd asd asd 
+// a. spread operator: ye copy bana kr deta hai kisi bhi array ki and koi bhi changes old array me nhi hote  
 let test1 = {
     name : "Kartik",
     age : 20,
@@ -171,7 +171,7 @@ console.log(update);
 
 // d. combinig objects:-
 // d.1. spread operator...
-let extra = {
+let extra1 = {
     city: "Gurugram",
     role: "Developer"
 };
@@ -187,35 +187,37 @@ let extra3 = {
     aim: "luxury n fame"
 };
 
-let combinedObj = {...extra, ...extra2, ...extra3}
+let combinedObj = {...extra1, ...extra2, ...extra3}
 console.log(combinedObj);
 
 // d.2. Object.assign...
-let copyAss = Object.assign({}, extra, extra2)
+let copyAss = Object.assign({}, extra1, extra2)
 console.log(copyAss);
 
 // e. shallow copy...
 let abc = {
     name: "Kartik",
     aim: {
-        aim1: "Mtech IIT Delhi",
+        aim1: "Mauj Masti",
         aim2: "Consistency"
     }
 }
 let shallowCopy = {...abc}
-shallowCopy.aim.aim1 = "2028 Gate Mtech IIT Delhi"
+shallowCopy.aim.aim1 = "2028 Off Campus Placed"
 console.log(abc.aim.aim1); // Shallow copy because nested things are still refers to the reference
+// shallow copy me first layer change nhi hoti but
+// nested wala part copy nhi hota uska reference copy hota hai...
 
 // f. Deep Copy...
 let def = {
     name: "Kartik",
     aim: {
-        aim1: "Mtech IIT Delhi",
+        aim1: "Mauj Masti",
         aim2: "Consistency"
     }
 }
 let deepCopy = structuredClone(def)
-deepCopy.aim.aim1 = "2028 Gate Mtech IIT Delhi"
+deepCopy.aim.aim1 = "2028 Off Campus Placed"
 // console.log("original:-", def.aim.aim1);
 // console.log("copied:-", deepCopy.aim.aim1);
 
