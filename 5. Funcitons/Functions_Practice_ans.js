@@ -252,6 +252,9 @@ function checkNumber(arr,x){
         if(arr[i] == x){
             return true
         }
+        // else{
+            // return false // ye wrng hai bcos return ek baar chlte hi loop ko rok deta hai and if koi element present hai but vo first index pr nhi h tohh ye first index just check krke aage check hi ni krega
+        // }
     }
     return false
 }
@@ -282,20 +285,20 @@ let a13 = arr13.unshift(101,102,103,104)
 console.log(arr13);
 console.log(a13);
 
-// 5. slice(): returns the copy of the portion of and array without changing the original array, always return new array
+// 5. slice(): returns the copy of the portion of an array without changing the original array, always return new array
 let arr14 = [10,20,30,40,50]
-let a = arr14.slice(1, 4)
+let a = arr14.slice(1, 4) // slice(a,b) a is first index(included) b is last index(excluded)
 console.log(arr14);
 console.log(a);
 
 // 6. splice(): used to remove, add, or replace Element in an array by modifying the original array
 let arr2 = [10,20,30,40,50]
-let b = arr2.splice(1, 4)
+let b = arr2.splice(1, 4) //splice(a,b) a is first idx(included) b is delete count.
 console.log(arr2);
-console.log(b);
+console.log(b); // return the arr of removed elements.
 // to add an element to that array 
 let arr15 = [1,2,3,4,5]
-arr15.splice(2,0,3)
+arr15.splice(2,0,3) //splice(a,b,c) a is first idx, b is del count, c is items to add and if Kuch delete nahi kiya (sirf insert kiya) [] (empty array) return karega.
 console.log(arr15);
 
 // 7. split():- converts a string into an array!
@@ -306,7 +309,7 @@ console.log(arr16);
 // 8. join():- converts an array to the string!
 let arr17 = ["Kartik", "Sahrawat", "Loves", "Vihana"]
 let str17 = arr17.join(", -")
-// console.log(str17);
+console.log(str17);
 
 // 9. map():- map is used to transform every element of the array amd returns a new array 
 let mapArr = (arr) => {
@@ -339,22 +342,22 @@ let ans = arr.find(function(num){
 console.log(ans);
 
 
-//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ LEVEL 4: Functions + Arrays Methods ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ LEVEL 5: Functions + Arrays Methods ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  
 // Q21. Get Even Numbers
 let evenNum = (arr) => {
     return arr.filter(n=>n%2==0)
 }
-// console.log(evenNum([1,2,3,4,5,6]));
+console.log(evenNum([1,2,3,4,5,6]));
 
 // Q22. Get Squares
 let square = (arr) => {
     return arr.map(n=>n**2)
 }
-// console.log(square([1,2,3,4,5]));    
+console.log(square([1,2,3,4,5]));    
 
 // Q23. Sum of Even Numbers ~~~~~iss ques ko notebook me note krna hai ladle bhaii~~~~~
 let sumEven =(arr)=>{
-    return arr.filter(n=>n%2==0).reduce((a,b)=>a+b,0)
+    return arr.filter(n=>n%2==0).reduce((a,b)=>a+b,0) // method chaining 
 }
 console.log(sumEven([1,2,3,4,5,6]));
 
@@ -372,8 +375,7 @@ console.log(grtNum([10, 25, 63, 72, 90]));
 // Q25. HOF Challenge 
 let add = (a,b) => a+b 
 let multi = (a,b) => a*b
-let calculate = (a,b,operation)=>{
-    return operation(a,b)
-}
+let calculate = (a,b,operation)=> operation(a,b)
+
 console.log(calculate(10,3, add));
 console.log(calculate(10,3, multi));

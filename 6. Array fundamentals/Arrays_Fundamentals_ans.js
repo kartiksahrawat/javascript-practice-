@@ -114,23 +114,23 @@ let replaceEle = (arr)=>{
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Level 4 — Mixed Fundamentals ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
 // Q14. Array Transformation
-let addRemove = (arr)=>{
-  arr.pop()
-  arr.unshift(5)
+let addRemove = (arr)=> {
+  arr.pop() 
+  arr.unshift(5) 
   return arr
 }
 // console.log(addRemove([10, 20, 30, 40, 50]));
 
 // Q15.  Array Fundamentals Challenge
 let allStuff =  (arr)=>{
-  console.log(arr.length);
+  console.log("initial length of array:-",arr.length);
   arr.splice(2,1,"JavaScript")
   arr.unshift("Git")
   arr.pop()
   console.log(arr.includes("JavaScript"))
   return [ arr, "Length of final array:-", arr.length ]
 }
-// console.log(allStuff(["HTML", "CSS", "Python", "Java", "C++"]));
+console.log(allStuff(["HTML", "CSS", "Python", "Java", "C++"]));
 
 
 

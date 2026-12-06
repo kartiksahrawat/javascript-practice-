@@ -26,7 +26,7 @@ let forOF = (arr) => {
         console.log(name)
     }
 }
-forOF(["Kartik", "Aastha", "Vihana"])
+forOF(["Kartik", "Loves", "Vihana"])
 
 
 //  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Level 2 — Individual HOF Mastery ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -70,7 +70,7 @@ console.log(evenSum( [10, 15, 20, 25, 30]));
 // let users = [
 //     { name: "Aman", age: 17 },
 //     { name: "Kartik", age: 20 },
-//     { name: "Rohit", age: 22 },
+//     { name: "Vihana", age: 22 },
 //     { name: "Rahul", age: 16 }
 // ];
 // Accessing Elements from this bad boyy:- 
@@ -123,7 +123,7 @@ console.log(objectArr([
     
 //  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Level 4 — Real Problem Solving ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Q14. Product Data Challenge
-let electronicSorting = (arr) => arr.filter(n => n.price>3000).map( n => n.name)
+let electronicSorting = (arr) => arr.filter(n => n.category == "electronics").map( n => n.name)
 console.log(electronicSorting([
     { name: "Laptop", price: 60000, category: "electronics" },
     { name: "Phone", price: 30000, category: "electronics" },
