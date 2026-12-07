@@ -246,47 +246,50 @@ let user7 = {
 //Shallow copy:-
 let shallowCp = {...user7}
 console.log(shallowCp);
+// shallow copy me top layer ki copy ho jaati hai, copy me changes krne se original me changes nhi aate but nesting present hai tohh reference copy hota hai and copy me changes kiye hue original ko bhi modify krte hai...
 
 // Deep copy:-
 let deepCp = structuredClone(user7)
 console.log(deepCp);
 deepCp.address.city = "Delhi"
 console.log(deepCp);
+// deep copy me top layer and nested layer dono hi copy hote hai koi reference copy nhi hota that is why copy obj me kiye hue changes original ko modify nhi krte hai...  
 
 // Q15. ☠️ Final Object Challenge
 let user8 = {
-    name: "Kartik",
-    age: 20,
-    skills: {
+    name8: "Kartik",
+    age8: 20,
+    skills8: {
         frontend: "JavaScript",
-        ackend: "Node.js"
+        backend: "Node.js"
     },
     location: {
-        city: "Gurugram",
+        city8: "Gurugram",
         country: "India"
     }
 };
 // a. Dot notation se `name` print kare.
-console.log(user8.name);
+console.log(user8.name8);
 
 // b. Bracket notation se `age` print kare.
-console.log(user8["age"]);
+console.log(user8["age8"]);
 
 // c. Nested object se `frontend` print kare.
-console.log(user8.skills.frontend);
+console.log(user8.skills8.frontend);
 
 // d. Destructuring se `name` aur `city` nikale.
-let {name, location:{city}} = user8
-console.log(name);
-console.log(city);
+let {name8, location:{city8}} = user8
+console.log(name8);
+console.log(city8);
 
 // e. `for...in` se `location` ki properties print kare.
 for(let prop in user8.location){
-    console.log(prop, user8.location[prop]);
+    console.log(prop, ":-" ,user8.location[prop]);
 }
 
 // f. `Object.keys()` se user ki keys nikale.
 console.log(Object.keys(user8));
+// obj.keys() object ki saari keys ko nikal kar ek array me daal kr return krdeta hai 
 
 // g. Spread operator se user ki copy banaye.
 let copy8 = {...user8}
