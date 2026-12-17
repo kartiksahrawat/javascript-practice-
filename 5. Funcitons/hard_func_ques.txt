@@ -59,3 +59,133 @@ Test these operations:
 - Product of all elements.
 - Maximum element.
 - Count of even elements.
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ More Advance Questions:- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 
+Q1. TDZ + Shadowing + Function Types Trap
+sayHi();
+function sayHi() {
+  console.log("A");
+}
+let x = 10;
+{
+  console.log(x);
+  let x = 20;
+}
+1. sayHi() chalega ya error dega? Kyun?
+2. Block { ... } ke andar console.log(x) kya print karega — 10, 20, ya ReferenceError? Aur kyun?
+
+
+ 
+Q2. Closure Instances vs. Shared Binding
+function makeStep(start) {
+  let curr = start;
+  return function (inc = 2) {
+    curr = curr + inc;
+    return curr;
+  };
+}
+const f1 = makeStep(5);
+const f2 = f1;
+const f3 = makeStep(5);
+console.log(f1(undefined));
+console.log(f2(null));
+console.log(f3(3));
+console.log(f1(1));
+Har console.log ka exact output kya aayega? Khaaskar f2(null) par dhyan dena.
+
+
+ 
+Q3. Default Parameter Evaluation & Side Effects
+let calls = 0;
+function bump() {
+  calls = calls + 1;
+  return calls * 10;
+}
+function addBonus(base, bonus = bump()) {
+  return base + bonus;
+}
+console.log(addBonus(5, 0));
+console.log(addBonus(5, undefined));
+console.log(addBonus(5));
+console.log(calls);
+1. Teeno addBonus calls aur calls ki final value kya hogi?
+2. Kya addBonus ek pure function hai? Agar nahi, toh kyun?
+
+
+ 
+Q4. Rest Parameter Rules & arguments Trap
+function mix(first, ...rest) {
+  return rest.length + first;
+}
+console.log(mix(100));
+console.log(mix(100, 1, 2, 3));
+1. Dono calls ka output kya aayega?
+2. Agar mix ko arrow function bana dein toh kya badlega? Aur agar arrow function ke andar arguments likh diya jaaye toh kya hoga?
+
+
+ 
+Q5. Pure HOF vs. Impure Callback
+let offset = 100;
+function applyTwice(val, fn) {
+  const onceRes = fn(val);
+  return fn(onceRes);
+function addOffset(n) {
+  return n + offset;
+}
+console.log(applyTwice(5, addOffset));
+offset = 1;
+console.log(applyTwice(5, addOffset));
+1. Dono console.log ka output kya aayega?
+2. Yahan applyTwice aur addOffset mein kaun pure hai aur kaun impure? Logic ke saath bata.
+
+
+ 
+Q6. Primitive Pass-by-Value Mind-Game
+function changeVal(n) {
+  n = n + 50;
+  return n;
+}
+let score = 20;
+const out1 = changeVal(score);
+const out2 = changeVal(out1);
+console.log({ score, out1, out2 });
+ 1. score, out1, aur out2 ki final values kya hongi?
+ 2. changeVal ke andar n = n + 50 likhne se bahar ka score kyun nahi badla?
+
+
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Write Code ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C1. Pure Range Sum With Step (Default Parameter + Simple Loop)
+Ek pure function banao sumStep(start, end, step = 1) jo start se end tak numbers ka sum return kare, step ke gap ke saath (simple for loop).
+Bahar kisi variable ko mutate mat karna.
+Example: sumStep(1, 5) -> 15, sumStep(1, 10, 2) -> 25
+
+
+C2. Pure Count Divisible (Default + Rest Parameters + Loop)
+Ek pure function banao countDiv(div, ...nums) jo bataye ki nums mein kitne numbers div se poori tarah divisible hain (remainder 0).
+Agar div 0 pass ho jaaye toh crash/NaN ke bajay safe handle karna (e.g. return 0).
+Example: countDiv(3, 3, 6, 7, 9, 10) -> 3
+
+
+C3. Pure Digit Counter Without Strings (Math + Loop)
+Ek pure function banao countDigits(n) jo kisi integer n (positive, negative, ya 0) ke total digits count karke return kare.
+String conversion (String(n)) mat use karna; number math aur loop use kar.
+Example: countDigits(0) -> 1, countDigits(-9042) -> 4
+
+
+C4. Closure Step Accumulator (Closure + Default Parameter)
+Ek function banao makeAcc(init = 0) jo ek inner function return kare.
+Inner function add(val = 1) call karne par internal total ko update kare aur naya total return kare.
+Do alag accumulators (a1, a2) ka state bilkul alag rehna chahiye.
+
+
+C5. Pure HOF Chain / Repeater (Higher-Order Function + Callback)
+Ek pure HOF banao runTimes(times, startVal, fn) jo startVal par fn ko times baar lagataar apply kare (pehle call ka output doosre ka input).
+times <= 0 hone par startVal return kare.
+Example: runTimes(3, 2, (n) => n * 2) -> 16 (2 -> 4 -> 8 -> 16)
+
+
+C6. Pure Guard / Predicate Filter Logic (HOF + Boolean Callback)
+Ek pure function banao sumMatching(limit, pred) jo 1 se limit tak ke un numbers ka sum return kare jinke liye pred(i) true return kare.
+Example: sumMatching(10, (n) => n % 2 === 0) -> 30 (2+4+6+8+10)
