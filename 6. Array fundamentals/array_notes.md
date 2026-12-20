@@ -89,6 +89,32 @@ Step 2: Loops & Manual Array Traversal (for Loop First): Jab array ke har elemen
                 }
             }  // 40
                // True
+    
+    D. for...of Loop: Jab array ki values chahiye aur index (i) ka koi kaam nahi hai, toh for...of sabse clean aur readable loop hai.
+        => Kya karta hai: Array ke har element ko left-to-right ek-ek karke variable mein nikaalta hai.
+        => Limitation: Direct index nahi deta (agar index chahiye toh normal for ya .entries() use hota hai).
+        Ex: let skills = ["html", "css", "js"];
+            let count = 0;
+            
+            for (let s of skills) {
+              console.log(s);
+              count++;
+            }
+            
+            console.log(count); // html
+                                // css
+                                // js
+                                // 3 
+    
+    E. entries(): Array ke har element ka index + value pair ek [index, value] array ke form mein nikaalta hai. Jab loop mein value ke saath-saath position bhi chahiye ho, tab kaam aata hai.
+        Ex: let langs = ["html", "css", "js"];
+            for (let [idx, item] of langs.entries()) {
+              console.log(idx, item);
+            }
+            // 0 html
+            // 1 css
+            // 2 js
+
 
 Step 3: Pass-by-Reference — Mutation vs. Rebinding
 Arrays non-primitive hain. Jab kisi array ko doosre variable mein daalte hai ya function mein pass karte hai, toh poora array copy nahi hota— us reference (address) ki copy jaati hai.
@@ -231,6 +257,33 @@ Step 7: Sorting, Copying & Immutability Patterns
                 deep[0][0] = 99;
                 console.log(grid); // [[1, 2], [3, 4]]
                 console.log(deep); // [[99, 2], [3, 4]]
+
+    C. Modern Immutable Methods: 
+        i. toSorted(): sort() ka non-mutating (safe) version hai—ye original array ko change nahi karta, balki sorted copy return karta hai. Default mein strings/UTF-16 order mein sort karta hai; numbers ke liye (a, b) => a - b dena padta hai.
+            Ex: let scores = [100, 20, 5, 45];
+                let asc = scores.toSorted((a, b) => a - b); 
+                console.log(asc);     // [5, 20, 45, 100]
+                console.log(scores);  // [100, 20, 5, 45]
+        
+        ii. toReversed(): Array ko ulta karne ka non-mutating tareeka hai—original array ka order safe rakhta hai aur naya reversed array deta hai. Last element se first element tak naya array return karta hai.
+            Ex: let logs = ["login", "edit", "save"];
+                let revLogs = logs.toReversed();
+                console.log(revLogs); // ["save", "edit", "login"]
+                console.log(logs);    // ["login", "edit", "save"]
+        
+        iii. toSpliced(): splice() ka immutable version hai—original array ko mutate kiye bina delete/insert karke naya array return karta hai. toSpliced(start, deleteCount, ...items) se naya array milta hai; removed elements ka array nahi milta.
+            Ex: let items = ["a", "b", "c", "d"];
+                let next = items.toSpliced(1, 2, "x");          
+                console.log(next);   // ["a", "x", "d"]
+                console.log(items);  // ["a", "b", "c", "d"]
+        
+        iv. with(): Kisi ek index ki value badalne ka clean, non-mutating tareeka hai—arr[i] = val ki jagah jab original array ko mutate nahi karna ho. arr.with(index, newValue) naya array return karta hai jisme sirf index updated hota hai; negative index (-1) bhi support karta hai.
+            Ex: let nums = [10, 20, 30];
+                let updated = nums.with(1, 99);
+                let lastUpdated = nums.with(-1, 500); 
+                console.log(updated);
+                console.log(lastUpdated);
+                console.log(nums);
 
 Step 8: Array Destructuring & Spread / Rest:
     A. Array Destructuring, Skipping & Defaults: Destructuring se tu index-by-index likhne ke bajay direct variables mein values nikaal sakta hai.
