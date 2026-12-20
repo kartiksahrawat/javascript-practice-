@@ -371,7 +371,8 @@ Step 10: Advanced Array Patterns
               left++;
               right--;
             }
-            console.log(nums); //~~~~~~~~~~~~~~~~~~~~~ ye wala samajh nii aya hai padhana hai abhiii ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            console.log(nums); 
+            // ye wala mujhe smjh nii ayaa
 
 
 
