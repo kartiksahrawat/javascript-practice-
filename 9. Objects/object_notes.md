@@ -552,6 +552,8 @@ Topic 9: Object.fromEntries():
         console.log(applyDiscount(prices, 5));  // { tea: 15, coffee: 45 }
         console.log(prices);                    // { tea: 20, coffee: 50 } (original safe)
 
+        
+
 
         
         
