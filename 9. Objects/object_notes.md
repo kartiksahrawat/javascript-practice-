@@ -552,7 +552,206 @@ Topic 9: Object.fromEntries():
         console.log(applyDiscount(prices, 5));  // { tea: 15, coffee: 45 }
         console.log(prices);                    // { tea: 20, coffee: 50 } (original safe)
 
-        
+Topic 10: for...in & Inherited Properties:
+  A. Concept Breakdown: for...in ek loop hai jo object ki enumerable keys ke upar iterate karta hai — lekin iski ek khaas (aur tricky) baat hai:
+    => Apni + Inherited: Agar object ke prototype chain mein koi enumerable property hai, toh for...in usko bhi pick kar sakta hai.
+    => Order: Keys ko index/string order mein deta hai (exact order pe blind rely mat karo).
+    => Safe guard: Normal objects ke saath Object.hasOwn(obj, key) lagakar sirf own properties filter karna best practice hai.
+
+  Ex: const user = {
+        name: "Kartik",
+        age: 20,
+        city: "Rohtak"
+      };
+
+      for (const key in user) {
+        console.log(key, "=>", user[key]);
+      }
+      // name => Kartik
+      // age => 20
+      // city => Rohtak
+
+  Ex: const scores = {
+        math: 85,
+        java: 90
+      };
+
+      for (const subject in scores) {
+        if (Object.hasOwn(scores, subject)) {
+          console.log(subject,":", scores[subject]);
+        }
+      }
+      // math : 85
+      // java : 90
+
+  Ex: function collectOwnStrings(obj) {
+        const result = {};
+
+        for (const key in obj) {
+          if (Object.hasOwn(obj, key)) {
+            const value = obj[key];
+            if (typeof value === "string") {
+              result[key] = value;
+            }
+          }
+        }
+
+        return result;
+      }
+
+      const profile = {
+        name: "Kartik",
+        age: 20,
+        college: "MDU",
+        active: true
+      };
+
+      console.log(collectOwnStrings(profile));
+      // { name: "Kartik", college: "MDU" }
+
+
+  Ex: const baseConfig = {
+        retries: 3
+      };
+
+      const appConfig = Object.create(baseConfig);
+      appConfig.timeout = 5000;
+
+      const allKeys = [];
+      const ownKeys = [];
+
+      for (const key in appConfig) {
+        allKeys.push(key);
+        if (Object.hasOwn(appConfig, key)) {
+          ownKeys.push(key);
+        }
+      }
+
+      console.log(allKeys); // ["timeout", "retries"] (retries inherited hai)
+      console.log(ownKeys); // ["timeout"]
+
+Topic 11: Object Destructuring (Basics & Renaming):
+  A. Concept Breakdown: Object destructuring ek shorthand syntax hai jisse tum object ki properties ko directly variables mein nikaal sakte ho — bina har baar obj.key likhe.
+    => Basic extraction: const { name, age } = user; → name aur age naam ke variables ban jaate hain.
+    => Renaming (alias): const { name: userName } = user; → user.name ki value userName variable mein aati hai (name naam ka variable nahi banta).
+
+  Ex: const user = {
+        name: "Kartik",
+        age: 20
+      };
+
+      const { name, age } = user;
+      console.log(name);   // "Kartik"
+      console.log(age);    // 20
+
+  Ex: const apiResponse = {
+        id: 42,
+        status: "ok"
+      };
+
+      const { id: orderId, status: orderStatus } = apiResponse;
+      console.log(orderId);     // 42
+      console.log(orderStatus); // "ok"
+
+  Ex: const student = {
+        name: "Kartik",
+        address: {
+          city: "Rohtak",
+          pin: 124001
+        }
+      };
+
+      const {name: studentName, address: { city: homeCity, pin: fex } } = student;
+
+      console.log(studentName); // "Kartik"
+      console.log(homeCity);    // "Rohtak"
+      console.log(fex);         // 124001
+    
+  Ex: function formatTag({ title: label, count: total }) {
+        return label + " (" + total + ")";
+      }
+
+      const stats = { title: "Commits", count: 95 };
+      console.log(formatTag(stats)); // "Commits (95)"
+
+Topic 12: Destructuring with Default Values:
+  A. Concept Breakdown: Jab destructuring karte waqt koi key object mein missing ho ya uski value undefined ho, toh tum = ke saath ek default value set kar sakte ho.
+    => Key missing ({ name: "Kartik" }) → default value use hogi.
+    => Value is undefined ({ name: "Kartik", role: undefined }) → default value use hogi.
+    => Value is null, 0, "", or false → default value use nahi hogi, kyunki woh values undefined nahi hain.
+  
+  Ex: const user = {
+        name: "Kartik"
+      };
+
+      const { name, role = "student" } = user;
+      console.log(name); // "Kartik"
+      console.log(role); // "student"
+
+  Ex: const settings = {
+        retries: undefined,
+        timeout: 0,
+        debug: false,
+        proxy: null
+      };
+      
+      const {
+        retries = 3,
+        timeout = 5000,
+        debug = true,
+        proxy = "default-proxy"
+      } = settings;
+      
+      console.log(retries); // 3 (undefined tha, isliye default)
+      console.log(timeout); // 0 (0 defined hai, default nahi)
+      console.log(debug);   // false (false defined hai, default nahi)
+      console.log(proxy);   // null (null defined hai, default nahi)
+      NOTE: values update kyu nii hui: Kyunki destructuring ek read/extract operation hai, settings object ko mutate/update karne ka tareeka nahi hai.
+
+  Ex: const payload = {
+        user_name: "Kartik"
+      };
+
+      const {
+        user_name: displayName = "Guest",
+        theme: uiTheme = "dark"
+      } = payload;
+
+      console.log(displayName); // "Kartik"
+      console.log(uiTheme);     // "dark"
+
+  Ex: function getCity(profile) {
+        const { address: { city = "Unknown" } = {} } = profile;
+        return city;
+      }
+
+      console.log(getCity({ address: { city: "Rohtak" } })); // "Rohtak"
+      console.log(getCity({}));                              // "Unknown"
+
+Topic 13: Object Rest & Spread (...)
+  A. Concept Breakdown: Dono jagah '...' hi likha jaata hai, lekin kaam ulta hota hai:
+    => Spread (...obj — unpack/copy): Kisi existing object ki own enumerable properties ko copy karna naye object ke andar.    
+    => Rest (const { a, ...rest } = obj; — pack): Destructuring ke baad bachi hui properties ko ek naye object mein collect karna.
+
+  Ex: const user = {
+        name: "Kartik",
+        age: 20
+      };
+
+      const copy = { ...user };  // shallow copy
+      copy.age = 21;
+
+      console.log(user.age); // 20 (original safe)
+      console.log(copy.age); // 21
+
+  Ex: const defaults = { theme: "light", retries: 3 };
+      const overrides = { retries: 5 };
+      const finalConfig = { ...defaults, ...overrides };
+      console.log(finalConfig); // { theme: "light", retries: 5 }
+      
+
+
+
 
 
         
