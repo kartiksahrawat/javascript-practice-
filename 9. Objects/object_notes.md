@@ -561,7 +561,7 @@ Topic 10: for...in & Inherited Properties:
   Ex: const user = {
         name: "Kartik",
         age: 20,
-        city: "Rohtak"
+        city: "Gudgama"
       };
 
       for (const key in user) {
@@ -569,7 +569,7 @@ Topic 10: for...in & Inherited Properties:
       }
       // name => Kartik
       // age => 20
-      // city => Rohtak
+      // city => Gudgama
 
   Ex: const scores = {
         math: 85,
@@ -656,7 +656,7 @@ Topic 11: Object Destructuring (Basics & Renaming):
   Ex: const student = {
         name: "Kartik",
         address: {
-          city: "Rohtak",
+          city: "Gudgama",
           pin: 124001
         }
       };
@@ -664,7 +664,7 @@ Topic 11: Object Destructuring (Basics & Renaming):
       const {name: studentName, address: { city: homeCity, pin: fex } } = student;
 
       console.log(studentName); // "Kartik"
-      console.log(homeCity);    // "Rohtak"
+      console.log(homeCity);    // "Gudgama"
       console.log(fex);         // 124001
     
   Ex: function formatTag({ title: label, count: total }) {
@@ -725,7 +725,7 @@ Topic 12: Destructuring with Default Values:
         return city;
       }
 
-      console.log(getCity({ address: { city: "Rohtak" } })); // "Rohtak"
+      console.log(getCity({ address: { city: "Gudgama" } })); // "Gudgama"
       console.log(getCity({}));                              // "Unknown"
 
 Topic 13: Object Rest & Spread (...)
@@ -771,6 +771,419 @@ Topic 13: Object Rest & Spread (...)
 
       console.log(nextPlayer);               // { name: "Kartik", level: 2, stamina: 100 }
       console.log(player === nextPlayer);    // false
+
+
+
+Phase 2 — Advanced Object Manipulation:
+Topic 14: Shallow Copy vs Deep Copy:
+  A. Concept Breakdown: Copy banate waqt do levels hote hain:
+    => Shallow Copy: Top-level properties naye object mein copy hoti hain, lekin nested objects/arrays ka reference shared rehta hai. 'Object.assign(target, ...sources)' aur '{ ...obj }' dono shallow copy karte hain.
+    => Deep Copy: Poore object + har nested object/array ka bilkul naya clone banta hai. structuredClone(obj) modern JS ka built-in deep copy tool hai.
+    NOTE:
+    Shallow Copy (Object.assign / ...):
+      outer box  ──▶ NEW box
+      inner box  ──▶ SAME box (shared reference)
+
+    Deep Copy (structuredClone):
+      outer box  ──▶ NEW box
+      inner box  ──▶ NEW box (completely isolated)
+
+  Ex: const baseUser = { name: "Kartik", role: "student" };
+      const copyUser = Object.assign({}, baseUser);
+
+      copyUser.role = "mentor";
+
+      console.log(baseUser.role); // "student"
+      console.log(copyUser.role); // "mentor"
+      NOTE: outer properties new obj me copy hui hai that's why original me kuch modify niii hua.
+
+  Ex: const profile = {
+        name: "Kartik",
+        meta: { city: "Gudgama" }
+      };
+
+      const shallow = Object.assign({}, profile);
+      shallow.meta.city = "Delhi";
+      shallow.name = "Vihana"
+
+      console.log(profile.meta.city); // Delhi
+      console.log(shallow.meta.city); // Delhi
+      console.log(shallow.name);      // Vihana
+      console.log(profile.name);      // Kartik 
+      NOTE: outer prop. copy hui new object me but nested(inner) prop. ka reference copy hua and that's why original bhii modify hui.
+
+  Ex: const state = {
+        user: "Kartik",
+        tags: ["js", "mdu"],
+        config: { retries: 3 }
+      };
+
+      const deepC = structuredClone(state);
+      deepC.tags.push("objects");
+      deepC.config.retries = 10;
+
+      console.log(state.tags);            // ["js", "mdu"]
+      console.log(deepC.tags);            // ["js", "mdu", "objects"]
+      console.log(state.config.retries);  // 3
+      console.log(deepC.config.retries);  // 10
+
+  Ex: function cloneAndMerge(target, patch) {
+        const safeClone = structuredClone(target);
+        return Object.assign(safeClone, patch);
+      }
+
+      const original = {
+        id: 1,
+        prefs: { theme: "dark" }
+      };
+
+      const next = cloneAndMerge(original, { id: 2 });
+
+      console.log(original.id);           // 1
+      console.log(original.prefs.theme);  // "dark"
+      console.log(next.id);               // 2
+
+Topic 15: Immutable Object Updates.
+  A. Concept Breakdown: Immutable update ka matlab hai: original object ko bina change kiye, ek naya object return karna jisme sirf required change ho.
+    => Mutation: user.role = "admin" (purana box badal gaya).
+    => Immutable update: { ...user, role: "admin" } (purana box safe, naya box updated).
+
+  Ex: const user = { name: "Kartik", level: 1 };
+      const nextUser = { ...user, level: 2 };
+      console.log(user.level);      // 1
+      console.log(nextUser.level);  // 2
+
+  Ex: const draft = { title: "JS Notes", temp: true, views: 10 };
+      const { temp, ...cleanDraft } = draft; 
+      console.log(draft.temp);        // true
+      console.log(cleanDraft.temp);   // undefined
+  
+  Ex: const profile = {
+        name: "Kartik",
+        settings: { theme: "dark", alerts: true }
+      };
+
+      const updatedProfile = {
+        ...profile,
+        settings: {
+          ...profile.settings,
+          theme: "light"
+        }
+      };
+
+      console.log(profile.settings.theme);        // "dark"
+      console.log(updatedProfile.settings.theme); // "light"\
+
+  Ex: function updateScore(player, delta) {
+        return {
+          ...player,
+          score: player.score + delta
+        };
+      }
+
+      const p1 = { name: "Kartik", score: 50 };
+      const p2 = updateScore(p1, 25);
+
+      console.log(p1.score);      // 50
+      console.log(p2.score);      // 75
+      console.log(p1 === p2);     // false
+
+Topic 16: Object.freeze() & Object.seal(): 
+  A. Concept Breakdown: Dono methods object pe lock lagate hain, par lock ki strength alag hoti hai:
+    => Object.freeze(obj) (Strictest): Nayi key add nahi hogi, koi key delete nahi hogi, aur existing values bhi change nahi hongi.
+    => Object.seal(obj) (Middle ground): Nayi key add nahi hogi aur koi key delete nahi hogi, lekin existing values update ho sakti hain.
+        Action            | Normal obj | Object.seal() | Object.freeze()
+        ------------------+------------+---------------+----------------
+        Add new key       | Yes        | No            | No
+        Delete key        | Yes        | No            | No
+        Change value      | Yes        | Yes           | No
+  
+  Ex: const config = Object.freeze({
+        env: "prod",
+        retries: 3
+      });
+
+      config.retries = 10;   // ignored (strict mode mein TypeError)
+      config.debug = true;   // ignored
+
+      console.log(config);   // { env: "prod", retries: 3 }
+    
+  Ex: const player = Object.seal({
+        name: "Kartik",
+        score: 10
+      });
+
+      player.score = 25;    // updation allowed hai
+      player.level = 2;     // adding new prop. is blocked
+      delete player.name;   // deletion of prop. is also blocked
+
+      console.log(player); // { name: "Kartik", score: 25 }
+  
+  Ex: const profile = Object.freeze({
+        name: "Kartik",
+        meta: { city: "Gudgama" }
+      });
+      
+      profile.name = "Other";         // blocked
+      profile.meta.city = "Delhi";    // ALLOWED! (freeze shallow hota hai)
+      
+      console.log(profile.meta.city); // "Delhi"
+
+  Ex: function deepFreeze(obj) {
+        Object.freeze(obj);
+
+        const keys = Object.keys(obj);
+        for (let i = 0; i < keys.length; i++) {
+          const value = obj[keys[i]];
+          if (typeof value === "object" && value !== null) {
+            deepFreeze(value);
+          }
+        }
+
+        return obj;
+      }
+
+      const lockedState = deepFreeze({
+        user: "Kartik",
+        settings: { theme: "dark" }
+      });
+
+      lockedState.settings.theme = "light";     // blocked
+      console.log(lockedState.settings.theme);  // "dark"
+      -------- isme confusion hai --------
+
+Topic 17: Optional Chaining (?., ?.[], ?.())
+  A. Concept Breakdown: Optional chaining (?.) ek safe-access operator hai jo nested objects, dynamic keys, ya methods pe kaam karta hai — bina null / undefined crash ke.
+    => obj?.prop: Agar obj null ya undefined hai, toh error ke bajay undefined return karega.
+    => obj?.[dynamicKey]: Dynamic/computed property access ke liye safe version.
+    => obj?.method(): Agar method exist nahi karta (ya undefined hai), toh call skip karke undefined return karega.
+  
+  Ex: const user = {
+        name: "Kartik"
+      };
+
+      console.log(user.address?.city); // undefined (no crash)
+
+  Ex: const key = "theme";
+      const config = null;
+
+      console.log(config?.[key]); // undefined
+  
+  Ex: const logger = {
+        info(msg) {
+          console.log(msg);
+        }
+      };
+
+      logger.info?.("Ready");    // "Ready"
+      logger.debug?.("Hidden");  // undefined (no crash)
+
+  Ex: function getPrimaryTag(response, index) {
+        return response?.data?.tags?.[index];
+      }
+
+      console.log(getPrimaryTag({ data: { tags: ["js", "dom"] } }, 0));    // "js"
+      console.log(getPrimaryTag({}, 0));                                   // undefined
+
+Topic 18: Nullish Coalescing (??):
+  A. Concept Breakdown: Nullish coalescing (??) ek fallback operator hai jo sirf null ya undefined aane par right-hand side ki default value return karta hai.
+    => a ?? b → Agar a null ya undefined hai, toh b milega; warna a hi milega.
+    => || se farq: || saari falsy values (0, "", false, NaN, null, undefined) pe fallback kar deta hai; ?? sirf nullish (null / undefined) pe fallback karta hai.
+
+        Value      | ?? fallback? | || fallback?
+        -----------+--------------+-------------
+        undefined  | Yes          | Yes
+        null       | Yes          | Yes
+        0          | No (keeps 0) | Yes
+        ""         | No (keeps "")| Yes
+        false      | No (keeps f) | Yes
+    
+  Ex: const user = {
+        name: "Kartik",
+        nickname: null
+      };
+
+      const displayName = user.nickname ?? user.name;
+      console.log(displayName); // "Kartik"
+  
+  Ex: const stats = {
+        views: 0,
+        bio: ""
+      };
+
+      console.log(stats.views || 100);      // 100 (0 bhi replace ho gaya)
+      console.log(stats.views ?? 100);      // 0   (0 valid value hai, isliye safe)
+      console.log(stats.bio ?? "No bio");   // ""
+      NOTE: ||- Left side ko boolean (true ya false) mein check karo. Agar woh falsy nikla, toh right side wali backup value de do.
+      => Falsy means? JS me kuch values false treat hoti hai: 0, "" (empty string), false, NaN, null, undefined
+      => stats.views || 100 mein 100 kyun aaya?
+        -> stats.views ki value 0 hai.
+        -> || ne 0 ko falsy samjha (backup chahiye!).
+        -> Isliye usne 0 ko chhod diya aur right side wala 100 return kar diya.
+
+  Ex: const api = {
+        meta: {
+          pageSize: 0
+        }
+      };
+
+      const limit = api?.meta?.pageSize ?? 20;
+      const nextToken = api?.meta?.nextToken ?? "END";
+
+      console.log(limit);       // 0
+      console.log(nextToken);   // "END"
+
+  Ex: function resolveTimeout(config) {
+        const rawTimeout = config?.timeout;
+        return rawTimeout ?? 3000;
+      }
+
+      console.log(resolveTimeout({ timeout: 0 }));      // 0
+      console.log(resolveTimeout({ timeout: null }));   // 3000
+      console.log(resolveTimeout({}));                  // 3000
+
+      NOTE:
+       => || ka problem yeh tha ki woh har falsy cheez (0, "", false, NaN, null, undefined) ko "khaali/missing" maan leta tha.
+        Ex: const score = 0;
+            console.log(score || 10); // 10  <-- galat! 0 bhi valid score ho sakta hai
+
+       => Isliye ?? (Nullish Coalescing) aaya — sirf tab backup do jab value actually missing (undefined) ya empty (null) ho:
+        Ex: const score = 0;
+            console.log(score ?? 10); // 0   <-- sahi! 0 ko bachaya
+
+
+Topic 19: Nullish Assignment (??=): 
+  A. Concept Breakdown: Ye '??=' Nullish Coalescing ka short hand hai── Agar dabba khali (null/undefined) hai toh bhar de, warna chhed mat
+    NOTE: 
+    obj.key = null/undefined  ──▶  obj.key = value  (mutates obj)
+    obj.key = 0 / "" / false  ──▶  no change        (kept as-is)
+  
+  Ex: const user = {
+        name: "Kartik",
+        nickname: null
+      };
+
+      user.name ??= "Anonymous";
+      user.nickname ??= "Guest";
+
+      console.log(user.name);     // "Kartik"
+      console.log(user.nickname); // "Guest"
+
+  Ex: const settings = {
+        retries: 0,
+        debug: false,
+        timeout: undefined
+      };
+
+      settings.retries ??= 3;
+      settings.debug ??= true;
+      settings.timeout ??= 5000;
+
+      console.log(settings);
+      // { retries: 0, debug: false, timeout: 5000 }
+
+  Ex: const state = {};
+      state.meta ??= {};
+      state.meta.source ??= "local";
+      console.log(state); // { meta: { source: "local" } }
+      ---------------- still a doubt ----------------
+
+  Ex: function hydrateConfig(config) {
+        config.retries ??= 3;
+        config.cache ??= {};
+        config.cache.ttl ??= 60;
+        return config;
+      }
+
+      const cfg = { retries: 0, cache: null };
+      console.log(hydrateConfig(cfg));
+      // { retries: 0, cache: { ttl: 60 } }
+      ---------------- still a doubt ----------------
+
+Topic 20: JSON.stringify() & JSON.parse():
+  A. Concept Breakdown: JSON(JavaScript Object Notation) ek text format hai jo APIs, files, aur storage ke liye use hota hai:
+    => JSON.stringify(obj): JS object ko JSON string (text) mein convert karta hai.
+    => JSON.parse(jsonText): JSON string ko wapas naya JS object mein convert karta hai.
+
+  Ex: const user = { name: "Kartik", role: "student" };
+
+      const text = JSON.stringify(user);
+      console.log(text);                // '{"name":"Kartik","role":"student"}'
+      console.log(typeof text);         // "string"
+
+      const parsed = JSON.parse(text);
+      console.log(parsed.name);         // "Kartik"
+
+  Ex: const payload = {
+        id: 101,
+        meta: { city: "Gudgama", active: true }
+      };
+      
+      const raw = JSON.stringify(payload);
+      console.log(raw);  // {"id":101,"meta":{"city":"Gudgama","active":true}}
+
+      const restored = JSON.parse(raw);
+      console.log(restored);  // { id: 101, meta: { city: 'Gudgama', active: true } } 
+
+      restored.meta.city = "Delhi"
+      console.log(restored.meta.city);  // Delhi
+      console.log(payload.meta.city);   // Gudgama
+
+  Ex: Pretty formatting:
+      const config = { retries: 3, timeout: 5000 };
+      const prettyJson = JSON.stringify(config, null, 2);
+      console.log(prettyJson);
+      a. "Pretty" kya hai?
+        => JSON normally ek hi packed line mein aata hai ({"retries":3,"timeout":5000}). Pretty ka matlab hai usko insaan ke padhne layak banana — har key ko nayi line mein aur thodi space/indent ke saath.
+
+      b. Kaise karte hain?
+        => JSON.stringify() ke 3rd slot mein space count de do:
+        Ex: const config = { retries: 3, timeout: 5000 };
+
+            // 1. Default (packed)
+            JSON.stringify(config);  // '{"retries":3,"timeout":5000}'
+
+            // 2. Pretty with 2 spaces
+            JSON.stringify(config, null, 2);
+                // {
+                //   "timeout": 5000
+                //   "retries": 3,
+                // }
+
+            // 3. Pretty with 4 spaces
+            JSON.stringify(config, null, 4);
+                // {
+                //     "retries": 3,
+                //     "timeout": 5000
+                // }
+        NOTE: here 'null' is a filler ── JSON.stringify(value, replacer, space)
+
+Topic 21: JSON Serialization Limitations & Circular References
+  ---------- iss chutiyaap ko mai yhi leave kr rha hu ----------
+
+      
+
+
+
+
+
+
+
+
+
+
+      
+
+
+
+
+
+
+
+
+
+
+
 
 
       
