@@ -747,7 +747,32 @@ Topic 13: Object Rest & Spread (...)
   Ex: const defaults = { theme: "light", retries: 3 };
       const overrides = { retries: 5 };
       const finalConfig = { ...defaults, ...overrides };
-      console.log(finalConfig); // { theme: "light", retries: 5 }
+      console.log(finalConfig);   // { theme: "light", retries: 5 }
+
+  Ex: const record = {
+        id: 101,
+        passwordHash: "xyz_secret",
+        name: "Kartik",
+        role: "student"
+      };
+
+      const { passwordHash, ...publicProfile } = record;
+      console.log(publicProfile); // { id: 101, name: "Kartik", role: "student" }
+
+  Ex: function patchEntity(entity, updates) {
+        return {
+          ...entity,
+          ...updates
+        };
+      }
+                          
+      const player = { name: "Kartik", level: 1, stamina: 100 };
+      const nextPlayer = patchEntity(player, { level: 2 });
+
+      console.log(nextPlayer);               // { name: "Kartik", level: 2, stamina: 100 }
+      console.log(player === nextPlayer);    // false
+
+
       
 
 
