@@ -1161,6 +1161,66 @@ Topic 20: JSON.stringify() & JSON.parse():
 Topic 21: JSON Serialization Limitations & Circular References
   ---------- iss chutiyaap ko mai yhi leave kr rha hu ----------
 
+
+
+Phase 3 — Methods & this Keyword
+Topic 22. Object Methods & Method Invocation:
+  A. Concept Breakdown: 
+    => Method: Object ke andar stored function (shorthand greet() {} ya greet: function() {}).
+    => Dot invocation (obj.method()): Normal call; caller object automatically context mein aata hai.
+    => Bracket invocation (obj["method"]()): Dynamic method name se call karne ke liye.
+    => Detached call trap: Agar method ko variable mein nikaal liya (const fn = obj.method; fn();), toh woh ab simple function call ban gaya — object se link toot jaata hai.
+    
+  Ex: const student = {
+        name: "Kartik",
+        sayHi() {
+          console.log("Hi from", this.name);
+        }
+      };
+
+      student.sayHi(); // "Hi from Kartik"
+  
+  Ex: const actions = {
+        start() {
+          return "started";
+        },
+        stop() {
+          return "stopped";
+        }
+      };
+
+      const cmd = "start";
+      console.log(actions[cmd]()); // "started"
+
+  Ex: const formatter = {
+        upper(text) {
+          return text.toUpperCase();
+        },
+        lower(text) {
+          return text.toLowerCase();
+        },
+        trim(text) {
+          return text.trim();
+        }
+      };
+
+      function applyFormat(mode, input) {
+        const method = formatter[mode]; // dynamic lookup
+        if (typeof method !== "function") {
+          return input;
+        }
+        return method(input); // method invocation
+      }
+
+      console.log(applyFormat("upper", "kartik")); // "KARTIK"
+      console.log(applyFormat("trim", "  hi  ")); // "hi"
+      console.log(applyFormat("slug", "hi"));     // "hi" (safe fallback)
+  
+  
+
+
+
+
       
 
 
