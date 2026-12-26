@@ -1539,7 +1539,17 @@ Topic 26: Normal Function vs Arrow Function this
       console.log(team.formatMembers()); // ["Kartik -> Aman", "Kartik -> Riya"]
 
 Topic 27: Nested Functions & Lexical this:
+  A. Concept Breakdown: 
+    a. Nested Normal Function (function inner() inside obj.outer()):
+      => Bahar wale obj.outer() mein this = obj hota hai.
+      => Lekin andar wale inner() ko jab standalone inner() call karoge, toh woh outer ka this inherit nahi karega. Strict mode mein this = undefined, non-strict mein global object (Window / global).
 
+    b. Nested Arrow Function (() => {} inside obj.outer()):
+      => Apna this nahi hota; apne enclosing (bahar wale) scope ka this pakad leta hai. 
+      => Agar outer outer() method call (obj.outer()) se chala, toh arrow ke andar this = obj milega.
+
+    c. Nested Normal Function inside a Standalone Function:
+      => Dono standalone calls mein this strict mode mein undefined aur non-strict mein global object. 
 
 
 
