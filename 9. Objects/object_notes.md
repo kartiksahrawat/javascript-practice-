@@ -1539,8 +1539,11 @@ Topic 26: Normal Function vs Arrow Function this
       console.log(team.formatMembers()); // ["Kartik -> Aman", "Kartik -> Riya"]
 
 Topic 27: Nested Functions & Lexical this:
+  => Topic 26 mein tumne dekha ki normal function ka this call time pe set hota hai, jabki arrow function ka this banate waqt surrounding scope se lock ho jaata hai.
+  => Ab Topic 29 mein dekhte hain ki jab ek function ke andar doosra function (nested function) likha ho, toh this kaise behave karta hai.
+
   A. Concept Breakdown: 
-    a. Nested Normal Function (function inner() inside obj.outer()):
+    a. Nested Normal Function ('function inner() inside obj.outer()'):
       => Bahar wale obj.outer() mein this = obj hota hai.
       => Lekin andar wale inner() ko jab standalone inner() call karoge, toh woh outer ka this inherit nahi karega. Strict mode mein this = undefined, non-strict mein global object (Window / global).
 
@@ -1564,6 +1567,16 @@ Topic 27: Nested Functions & Lexical this:
       };
 
       console.log(user.show()); // undefined
+      CHRONOLOGY:
+      a. Run 1 — Outer call: user.show()
+        - Call site check: Dot ke left side mein user hai → yeh implicit/method binding hai.
+        - this binding: show ke andar this = user.
+        - Function declaration: show ke andar inner function register hota hai (abhi call nahi hua).
+      
+      b. Run 2 — Inner call: return inner()
+        - Call site check: inner() ke aage koi dot ya owner nahi hai → yeh standalone call hai.
+        - this binding: Strict mode ki wajah se this = undefined (yahan show ka this = user inherit nahi hota).
+        - Return value: inner() undefined return karta hai, aur show() wahi undefined aage return kar deta hai.
 
   Ex: const user = {
         name: "Kartik",
@@ -1576,10 +1589,18 @@ Topic 27: Nested Functions & Lexical this:
       };
 
       console.log(user.show()); // "Kartik"
+      CHRONOLOGY:
+      a. Run 1 — Outer call: user.show()
+        - Call site check: Dot ke left side mein user hai → yeh implicit/method binding hai.
+        - this binding: show ke andar this = user.
+        - Arrow function creation: const inner = () => { return this.name; }; banate waqt apna this nahi banata; apne surrounding scope (show) ka lexical this (user) pakad leta hai.
 
-  Ex: "use strict";
+      b. Run 2 — Inner call: return inner()
+        - Call site check: inner() standalone call hai (koi dot nahi), lekin arrow function call-site this ko ignore karta hai.
+        - this binding: Captured lexical this = user hi rehta hai.
+        - Property lookup: this.name → user.name → "Kartik" return hota hai, aur show() wahi "Kartik" aage return kar deta hai.
 
-      const card = {
+  Ex: const card = {
         title: "JS Notes",
         check() {
           function normalInner() {
@@ -1593,8 +1614,24 @@ Topic 27: Nested Functions & Lexical this:
           console.log(arrowInner());  // "JS Notes"
         }
       };
-
       card.check();
+      CHRONOLOGY:
+      a. Run 1 — Outer call: card.check() 
+        - Call site check: Dot ke left side mein card hai → yeh implicit/method binding hai.
+        - this binding: check ke andar this = card.
+        - Inner functions setup:  
+          - normalInner declaration register hota hai (iska this call time pe decide hoga).
+          - arrowInner arrow function create hota hai aur banate waqt check ka lexical this (card) capture kar leta hai.
+
+      b. Run 2 — First log: console.log(normalInner())
+        - Call site check: normalInner() standalone call hai (koi dot nahi).
+        - this binding: Strict mode ki wajah se this = undefined (check ka this inherit nahi hua).
+        - Property lookup: this?.title → undefined?.title → undefined.
+      
+      c. Run 3 — Second log: console.log(arrowInner())
+        - Call site check: arrowInner() standalone call hai (koi dot nahi), lekin arrow function call-site this ko ignore karta hai
+        - this binding: Captured lexical this = card hi rehta hai.
+        - Property lookup: this.title → card.title → "JS Notes".
 
   Ex: const cart = {
         currency: "INR",
@@ -1619,9 +1656,29 @@ Topic 27: Nested Functions & Lexical this:
 
       console.log(cart.buildSummary());
       // { lines: [ 'INR 199', 'INR 299' ], total: 498 }
+      CHRONOLOGY:
+      a. Run 1 — Outer call: cart.buildSummary()
+        - Call site check: Dot ke left side mein cart hai → implicit/method binding.
+        - this binding: buildSummary ke andar this = cart.
+        - formatLine creation: Arrow function banate waqt apna this nahi banata; buildSummary ka lexical this (cart) lock kar leta hai.
+        - computeTotal declaration: Normal function register hota hai (this ki zaroorat hi nahi, sirf list parameter pe kaam karta hai).
+
+      b. Run 2 — Return object evaluate hona shuru (return { ... })   
+        => Property 1 — lines: this.items.map(formatLine):
+          - this.items → cart.items ([199, 299]).
+          - .map(formatLine) har element ke liye formatLine ko standalone call karta hai, lekin arrow function hone ki wajah se uska this hamesha cart hi rehta hai.
+          - Iteration 1 (199): ${this.currency} 199 → "INR 199".
+          - Iteration 2 (299): ${this.currency} 299 → "INR 299".
+          - lines = ["INR 199", "INR 299"].
+        => Property 2 — total: computeTotal(this.items):
+          - this.items → [199, 299] argument ke roop mein pass hota hai.
+          - computeTotal standalone call hota hai (sum = 0 → 0 + 199 = 199 → 199 + 299 = 498) → 498 return.
+    
+      c. Run 3 — Final return & console.log
+        - buildSummary() return karta hai: { lines: ["INR 199", "INR 299"], total: 498 }.
 
 Topic 28: Explicit Binding (call(), apply(), bind())
-  => 27–29 mein humne dekha ki jab method detach ho jaata hai ya nested normal function chalta hai, toh this lose ho jaata hai (undefined in strict mode / global object in non-strict).
+  => 25–27 mein humne dekha ki jab method detach ho jaata hai ya nested normal function chalta hai, toh this lose ho jaata hai (undefined in strict mode / global object in non-strict).
   => Explicit Binding ka matlab hai: tum khud force karke batate ho ki is function ke andar this kaun hoga.
   
   A. Concept Breakdown: Teeno methods kisi normal function ke prototype pe hote hain:
@@ -1648,6 +1705,29 @@ Topic 28: Explicit Binding (call(), apply(), bind())
 
       const boundGreet = detachedGreet.bind(user);
       console.log(boundGreet("Hello"));                 // "Hello, Kartik"
+      CHRONOLOGY:
+      a. Run 1 — detachedGreet.call(user, "Hi")
+        - .call(...) invoke hua on detachedGreet.  
+        - 1st arg (user): Function ke andar this ko forcibly user set kiya. 
+        - 2nd arg ("Hi"): Normal comma-separated argument ke roop mein greeting mein gaya. 
+        - Immediate execution: greet turant chala → `${"Hi"}, ${user.name}` → "Hi, Kartik". 
+        
+      b. Run 2 — detachedGreet.apply(user, ["Hey"])
+        - .apply(...) invoke hua on detachedGreet.  
+        - 1st arg (user): this = user.
+        - 2nd arg (["Hey"]): Array unpack ho kar greeting = "Hey" bana.  
+        - Immediate execution: greet turant chala → "Hey, Kartik".
+
+      c. Run 3 — const boundGreet = detachedGreet.bind(user);
+        - .bind(user) invoke hua on detachedGreet.
+        - No immediate execution: greet abhi nahi chala.
+        - New bound function created: Ek naya function bana jiska this permanent user pe lock ho gaya, aur woh boundGreet mein store hua.
+
+      d. Run 4 — console.log(boundGreet("Hello"));
+        - boundGreet("Hello") standalone call hua (koi dot nahi, koi .call nahi).
+        - Kyunki yeh bound function hai, iska locked this (user) apne aap apply ho gaya.
+        - "Hello" argument greeting mein gaya → "Hello, Kartik" return hua.
+        - console.log prints "Hello, Kartik".
 
   Ex: function bill(tax, tip) {
         return `${this.shop}: ${this.amount + tax + tip}`;
@@ -1666,24 +1746,43 @@ Topic 28: Explicit Binding (call(), apply(), bind())
         }
       };
 
-      const scaleByFiveWithTenBonus = multiplier.scale.bind(multiplier, 10);
-      const copy = scaleByFiveWithTenBonus;
+      const gandu = multiplier.scale.bind(multiplier, 10);
+      const copy = gandu;
 
       console.log(copy(3)); // 53
       
   Ex: function whoAmI() {
         return this.label;
       }
-      
+
       const first = { label: "FIRST" };
       const second = { label: "SECOND" };
-      
+
       const locked = whoAmI.bind(first);
       const secondOwner = { label: "THIRD", whoAmI: locked };
-      
+
       console.log(locked.call(second));    // "FIRST"
       console.log(secondOwner.whoAmI());   // "FIRST"
-      
+      CHRONOLOGY:
+      a. Run 1 — Hard lock with bind: const locked = whoAmI.bind(first);
+        - 'whoAmI.bind(first)' ek naya bound function banata hai aur uska 'this' permanently 'first' pe lock kar deta hai. 
+        - 'whoAmI' khud change nahi hota; 'locked' mein yeh locked wrapper store hota hai.
+         
+      b. Run 2 — Object creation with borrowing: 'const secondOwner = { label: "THIRD", whoAmI: locked };'
+        - Ek naya object banta hai jisme 'label: "THIRD"' hai aur 'whoAmI' property mein 'locked' ka reference attach hota hai.
+
+      c. Run 3 — Explicit override attempt: 'console.log(locked.call(second));'
+        - Tumne '.call(second)' ke through 'second' pass karke 'this' ko override karne ki koshish ki.
+        - 'bind()' ka rule jeet jaata hai: hard-bound 'this' ko 'call()' ya 'apply()' nahi tod sakte.
+        - 'whoAmI' ke andar 'this' abhi bhi 'first' hai → 'first.label' → "FIRST".
+        - 'console.log' prints "FIRST".
+
+      d. Run 4 — Implicit binding attempt: 'console.log(secondOwner.whoAmI());'
+        - Dot ke left side mein 'secondOwner' hai (implicit binding), lekin 'whoAmI' property pe 'locked' (bound function) rakha hai.
+        - 'bind()' ka rule yahan bhi jeet jaata hai: implicit/dot binding bhi bound 'this' ko override nahi kar sakti.
+        - 'this' abhi bhi first hai → "FIRST".
+        - console.log prints "FIRST".
+
 
     
 
