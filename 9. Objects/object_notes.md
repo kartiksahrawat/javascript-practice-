@@ -1549,7 +1549,144 @@ Topic 27: Nested Functions & Lexical this:
       => Agar outer outer() method call (obj.outer()) se chala, toh arrow ke andar this = obj milega.
 
     c. Nested Normal Function inside a Standalone Function:
-      => Dono standalone calls mein this strict mode mein undefined aur non-strict mein global object. 
+      => Dono standalone calls mein this strict mode mein undefined aur non-strict mein global object.
+
+  Ex: "use strict";
+
+      const user = {
+        name: "Kartik",
+        show() {
+          function inner() {
+            return this;
+          }
+          return inner();
+        }
+      };
+
+      console.log(user.show()); // undefined
+
+  Ex: const user = {
+        name: "Kartik",
+        show() {
+          const inner = () => {
+            return this.name;
+          };
+          return inner();
+        }
+      };
+
+      console.log(user.show()); // "Kartik"
+
+  Ex: "use strict";
+
+      const card = {
+        title: "JS Notes",
+        check() {
+          function normalInner() {
+            return this?.title;
+          }
+          const arrowInner = () => {
+            return this.title;
+          };
+
+          console.log(normalInner()); // undefined
+          console.log(arrowInner());  // "JS Notes"
+        }
+      };
+
+      card.check();
+
+  Ex: const cart = {
+        currency: "INR",
+        items: [199, 299],
+        buildSummary() {
+          const formatLine = (price) => `${this.currency} ${price}`;
+
+          function computeTotal(list) {
+            let sum = 0;
+            for (const n of list) {
+              sum += n;
+            }
+            return sum;
+          }
+
+          return {
+            lines: this.items.map(formatLine),
+            total: computeTotal(this.items)
+          };
+        }
+      };
+
+      console.log(cart.buildSummary());
+      // { lines: [ 'INR 199', 'INR 299' ], total: 498 }
+
+Topic 28: Explicit Binding (call(), apply(), bind())
+  => 27–29 mein humne dekha ki jab method detach ho jaata hai ya nested normal function chalta hai, toh this lose ho jaata hai (undefined in strict mode / global object in non-strict).
+  => Explicit Binding ka matlab hai: tum khud force karke batate ho ki is function ke andar this kaun hoga.
+  
+  A. Concept Breakdown: Teeno methods kisi normal function ke prototype pe hote hain:
+    => fn.call(thisArg, arg1, arg2, ...): Function ko turant chalata hai, this = thisArg, arguments comma-separated jaate hain.
+    => fn.apply(thisArg, [arg1, arg2, ...]): Function ko turant chalata hai, this = thisArg, arguments ek array mein jaate hain.
+    => fn.bind(thisArg, arg1, arg2, ...): Function ko turant nahi chalata — ek naya bound function return karta hai jiska this permanent thisArg pe lock ho jaata hai.
+    NOTES:
+      detachedFn.call(owner, x, y)      ──▶ runs NOW,   this = owner
+      detachedFn.apply(owner, [x, y])   ──▶ runs NOW,   this = owner
+      const bound = detachedFn.bind(owner, x)
+      bound(y)                          ──▶ runs LATER, this = owner
+
+  Ex: const user = {
+        name: "Kartik",
+        greet(greeting) {
+          return `${greeting}, ${this.name}`;
+        }
+      };
+
+      const detachedGreet = user.greet;
+
+      console.log(detachedGreet.call(user, "Hi"));      // "Hi, Kartik"
+      console.log(detachedGreet.apply(user, ["Hey"]));  // "Hey, Kartik"
+
+      const boundGreet = detachedGreet.bind(user);
+      console.log(boundGreet("Hello"));                 // "Hello, Kartik"
+
+  Ex: function bill(tax, tip) {
+        return `${this.shop}: ${this.amount + tax + tip}`;
+      }
+
+      const cafe = { shop: "BrewHub", amount: 200 };
+      const dhaba = { shop: "Highway", amount: 150 };
+
+      console.log(bill.call(cafe, 20, 10));      // "BrewHub: 230"
+      console.log(bill.apply(dhaba, [15, 25]));  // "Highway: 190"
+
+  Ex: const multiplier = {
+        factor: 5,
+        scale(base, bonus) {
+          return base * this.factor + bonus;
+        }
+      };
+
+      const scaleByFiveWithTenBonus = multiplier.scale.bind(multiplier, 10);
+      const copy = scaleByFiveWithTenBonus;
+
+      console.log(copy(3)); // 53
+      
+  Ex: function whoAmI() {
+        return this.label;
+      }
+      
+      const first = { label: "FIRST" };
+      const second = { label: "SECOND" };
+      
+      const locked = whoAmI.bind(first);
+      const secondOwner = { label: "THIRD", whoAmI: locked };
+      
+      console.log(locked.call(second));    // "FIRST"
+      console.log(secondOwner.whoAmI());   // "FIRST"
+      
+
+    
+
 
 
 
